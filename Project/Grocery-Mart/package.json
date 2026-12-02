@@ -1,0 +1,33 @@
+{
+  "name": "grocery-mart",
+  "version": "0.1.0",
+  "description": "Grocery Mart Management System - CS2134 Database Systems project",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "er": "node scripts/build-er-page.js",
+    "db:reset": "node scripts/db-reset.js",
+    "db:seed:build": "node scripts/generate-seed.js",
+    "test": "node scripts/test-dss.js && node scripts/test-db.js",
+    "test:unit": "node scripts/test-dss.js",
+    "db:backup": "node scripts/backup.js",
+    "db:restore": "node scripts/restore.js",
+    "perf": "node scripts/perf-check.js",
+    "db:procs": "node scripts/db-reset.js --procs-only"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.24.6"
+  }
+}

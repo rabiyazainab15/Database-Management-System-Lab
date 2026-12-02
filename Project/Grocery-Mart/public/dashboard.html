@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Grocery Mart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main id="page">
+    <div class="page-head">
+      <div>
+        <h1 id="greeting">Dashboard</h1>
+        <p id="subtitle">Loading…</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn" id="refresh"></button>
+      </div>
+    </div>
+    <div id="dash" class="stack">
+      <div class="grid grid-4">
+        <div class="card kpi"><div class="skeleton" style="height:80px"></div></div>
+        <div class="card kpi"><div class="skeleton" style="height:80px"></div></div>
+        <div class="card kpi"><div class="skeleton" style="height:80px"></div></div>
+        <div class="card kpi"><div class="skeleton" style="height:80px"></div></div>
+      </div>
+      <div class="card"><div class="card-body"><div class="skeleton" style="height:260px"></div></div></div>
+    </div>
+  </main>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/dashboard.js"></script>
+</body>
+</html>

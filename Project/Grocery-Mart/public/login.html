@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Grocery Mart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="auth">
+    <section class="auth-art" aria-hidden="true">
+      <div class="brand">
+        <div class="brand-mark" id="art-logo"></div>
+        <div><div class="brand-name" style="color:#fff">Grocery Mart</div><div class="brand-sub" style="color:rgba(234,255,245,.7)">Management System</div></div>
+      </div>
+      <div>
+        <h1>Run every counter, shelf and supplier from one place.</h1>
+        <p class="lead">Billing, stock by batch and expiry, purchasing, loyalty and profit reports, all on one MySQL database.</p>
+      </div>
+      <div class="features" id="features"></div>
+    </section>
+
+    <section class="auth-form">
+      <form class="auth-card" id="login-form" novalidate>
+        <div class="head">
+          <h1>Sign in</h1>
+          <p>Use the account your admin gave you.</p>
+        </div>
+        <div class="form-error" id="error" role="alert" hidden></div>
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-group">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="btn btn-ghost btn-icon btn-sm addon-btn" id="toggle-pw" aria-label="Show password"></button>
+          </div>
+          <span class="caps" id="caps">Caps Lock is on</span>
+        </div>
+        <button class="btn btn-primary" type="submit" id="submit" style="height:42px">Sign in</button>
+        <p class="auth-foot">CS2134 Database Systems project</p>
+      </form>
+    </section>
+  </div>
+  <script src="/js/ui.js"></script>
+  <script src="/js/pages/login.js"></script>
+</body>
+</html>

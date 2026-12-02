@@ -1,0 +1,29 @@
+# Dependencies (each person runs npm install)
+node_modules/
+
+# Secrets - NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Database backups / dumps may contain real data
+backups/
+*.dump
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Word lock files
+~$*
+
+# Local editor/agent settings
+.claude/

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery Mart ER Diagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f1f3f6;
+    --border: #e3e6eb;
+    --text: #151a22;
+    --muted: #5d6675;
+    --brand: #0f8a5f;
+    --brand-soft: #e3f4ec;
+    --brand-ink: #0b6b4a;
+    --shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.06);
+    --radius: 14px;
+    --entity-fill: #ffffff;
+    --entity-head: #e3f4ec;
+    --line: #8a94a6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1116; --surface: #161a21; --surface-2: #1c212a; --border: #2a303b;
+      --text: #e8ebf0; --muted: #9aa3b2; --brand: #34c38f; --brand-soft: #173326; --brand-ink: #7ee0b8;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
+      --entity-fill: #1c212a; --entity-head: #173326; --line: #6b7587;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1116; --surface: #161a21; --surface-2: #1c212a; --border: #2a303b;
+    --text: #e8ebf0; --muted: #9aa3b2; --brand: #34c38f; --brand-soft: #173326; --brand-ink: #7ee0b8;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
+    --entity-fill: #1c212a; --entity-head: #173326; --line: #6b7587;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+  kbd {
+    font: 500 11px/1 "JetBrains Mono", monospace; padding: 3px 6px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+
+  /* ---------- Layout ---------- */
+  .app { display: grid; grid-template-columns: 280px 1fr; grid-template-rows: 64px 1fr; height: 100vh; }
+  header {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 16px;
+    padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--brand); color: #fff; font-weight: 700;
+  }
+  .brand h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: -.01em; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .stats { display: flex; gap: 8px; margin-left: auto; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
+    border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); white-space: nowrap;
+  }
+  .pill b { color: var(--text); font-weight: 600; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); display: grid; place-items: center; cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+  .icon-btn:focus-visible, .nav-item:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ---------- Sidebar ---------- */
+  aside {
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 20px 14px; overflow-y: auto;
+  }
+  .side-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); padding: 0 10px 10px;
+  }
+  .search {
+    width: 100%; height: 38px; padding: 0 12px; margin-bottom: 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit;
+  }
+  .search:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+  .nav-item {
+    display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px;
+    width: 100%; padding: 9px 10px; margin-bottom: 2px; border: 0; border-radius: 10px;
+    background: transparent; text-align: left; cursor: pointer; transition: background .15s;
+  }
+  .nav-item:hover { background: var(--surface-2); }
+  .nav-item[aria-current="true"] { background: var(--brand-soft); }
+  .nav-item[aria-current="true"] .nav-key { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .nav-item[aria-current="true"] .nav-title { color: var(--brand-ink); font-weight: 600; }
+  .nav-key {
+    width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    font-weight: 600; font-size: 12px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .nav-title { font-size: 13.5px; }
+  .nav-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .legend {
+    margin-top: 24px; padding: 14px; border-radius: 12px; background: var(--surface-2);
+    border: 1px solid var(--border); font-size: 12.5px;
+  }
+  .legend h3 { font-size: 12px; margin: 0 0 10px; font-weight: 600; }
+  .legend dl { display: grid; grid-template-columns: 64px 1fr; gap: 6px 10px; margin: 0; }
+  .legend dt { font-family: "JetBrains Mono", monospace; color: var(--brand-ink); }
+  .legend dd { margin: 0; color: var(--muted); }
+
+  /* ---------- Main ---------- */
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 20px 24px 24px; gap: 16px; }
+  .title-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .title-row h2 { font-size: 22px; margin: 0; letter-spacing: -.02em; font-weight: 700; }
+  .title-row .srs { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font: 500 12px/1 "JetBrains Mono", monospace; padding: 6px 9px; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .canvas {
+    position: relative; flex: 1; min-height: 360px; overflow: hidden; border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+    background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 20px 20px;
+    cursor: grab;
+  }
+  .canvas.dragging { cursor: grabbing; }
+  .stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+  .stage svg { display: block; max-width: none !important; }
+  .toolbar {
+    position: absolute; right: 14px; bottom: 14px; display: flex; gap: 4px; padding: 4px;
+    border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .toolbar .icon-btn { border: 0; width: 34px; height: 34px; }
+  .zoom-label {
+    min-width: 52px; display: grid; place-items: center; font-size: 12px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .hint { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 10px; color: var(--muted); font-size: 12px; align-items: center; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+  .fade { animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 64px auto 1fr; height: auto; min-height: 100vh; }
+    aside { border-right: 0; border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    .nav { display: flex; gap: 6px; overflow-x: auto; }
+    .nav-item { grid-template-columns: 28px auto; white-space: nowrap; width: auto; }
+    .nav-count, .legend, .side-label, .search { display: none; }
+    header { padding: 0 16px; }
+    .stats .pill:not(:first-child) { display: none; }
+    main { padding: 16px; }
+    .canvas { min-height: 70vh; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fade { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">GM</div>
+    <div class="brand">
+      <h1>Grocery Mart · ER Diagram</h1>
+      <p>CS2134 Database Systems · Phase 2</p>
+    </div>
+    <div class="stats">
+      <span class="pill"><b>47</b> tables</span>
+      <span class="pill"><b>8</b> modules</span>
+      <span class="pill">MySQL <b>8.0</b></span>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </header>
+
+  <aside>
+    <input class="search" id="search" type="search" placeholder="Find a table…  ( / )" aria-label="Find a table">
+    <div class="side-label">Modules</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="legend">
+      <h3>How to read the lines</h3>
+      <dl>
+        <dt>||──o{</dt><dd>one to many</dd>
+        <dt>||──|{</dt><dd>one to one-or-more</dd>
+        <dt>|o──o{</dt><dd>optional one to many</dd>
+        <dt>PK / FK</dt><dd>primary / foreign key</dd>
+        <dt>UK</dt><dd>unique value</dd>
+      </dl>
+    </div>
+  </aside>
+
+  <main>
+    <div class="title-row">
+      <div>
+        <h2 id="title"></h2>
+        <div class="srs" id="srs"></div>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="canvas" id="canvas">
+      <div class="stage" id="stage"></div>
+      <div class="loading" id="loading">Drawing diagram…</div>
+      <div class="hint"><kbd>1</kbd>–<kbd>8</kbd> modules <kbd>+</kbd><kbd>−</kbd> zoom <kbd>0</kbd> fit · drag to move</div>
+      <div class="toolbar">
+        <button class="icon-btn" id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="icon-btn" id="zoomIn" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="icon-btn" id="fit" title="Fit to screen" aria-label="Fit to screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+const MODULES = [{"key":"A","title":"Users & access","tables":["roles","permissions","role_permissions","users","counters","settings","activity_log","audit_log"],"srs":"3.1","code":"erDiagram\n    roles ||--o{ users : \"has\"\n    roles ||--o{ role_permissions : \"grants\"\n    permissions ||--o{ role_permissions : \"granted in\"\n    users ||--o{ activity_log : \"does\"\n    users ||--o{ audit_log : \"changes\"\n    roles {\n        int role_id PK\n        varchar name UK\n    }\n    permissions {\n        int permission_id PK\n        varchar code UK\n        varchar description\n    }\n    role_permissions {\n        int role_id PK, FK\n        int permission_id PK, FK\n    }\n    users {\n        int user_id PK\n        varchar username UK\n        varchar password_hash\n        varchar full_name\n        int role_id FK\n        bool is_active\n    }\n    counters {\n        int counter_id PK\n        varchar name UK\n        bool is_active\n    }\n    settings {\n        varchar setting_key PK\n        varchar setting_value\n    }\n    activity_log {\n        bigint log_id PK\n        int user_id FK\n        varchar action\n        json details\n        datetime created_at\n    }\n    audit_log {\n        bigint audit_id PK\n        varchar table_name\n        bigint record_id\n        json old_value\n        json new_value\n        int user_id FK\n        datetime changed_at\n    }\n"},{"key":"B","title":"Products & pricing","tables":["categories","tax_classes","products","product_units","unit_prices","promotions"],"srs":"3.2, 3.8","code":"erDiagram\n    categories ||--o{ categories : \"parent of\"\n    categories ||--o{ products : \"contains\"\n    tax_classes ||--o{ products : \"taxes\"\n    products ||--|{ product_units : \"sold as\"\n    product_units ||--o{ unit_prices : \"priced over time\"\n    products |o--o{ promotions : \"promoted\"\n    categories |o--o{ promotions : \"promoted\"\n    categories {\n        int category_id PK\n        int parent_id FK\n        varchar name\n        bool is_returnable\n        bool is_active\n    }\n    tax_classes {\n        int tax_class_id PK\n        varchar name UK\n        decimal rate\n    }\n    products {\n        int product_id PK\n        varchar code UK\n        varchar name\n        varchar brand\n        int category_id FK\n        int tax_class_id FK\n        enum base_unit \"g, ml, pc\"\n        bool is_loose\n        decimal reorder_level\n        decimal safety_stock\n        decimal target_stock\n        bool is_active\n    }\n    product_units {\n        int product_unit_id PK\n        int product_id FK\n        varchar unit_name\n        decimal conversion_factor\n        varchar barcode UK\n        varchar internal_code UK\n        decimal printed_price\n        bool is_active\n    }\n    unit_prices {\n        int price_id PK\n        int product_unit_id FK\n        decimal price\n        date start_date\n        date end_date\n    }\n    promotions {\n        int promotion_id PK\n        varchar name\n        enum promo_type\n        decimal value\n        int buy_qty\n        int get_qty\n        int product_id FK\n        int category_id FK\n        date start_date\n        date end_date\n        bool is_stackable\n    }\n"},{"key":"C","title":"Inventory","tables":["batches","stock_movements","reason_codes","stock_counts","stock_count_lines","markdown_rules","batch_markdowns"],"srs":"3.3","code":"erDiagram\n    products ||--o{ batches : \"stocked in\"\n    grn_lines ||--o| batches : \"creates\"\n    batches ||--o{ stock_movements : \"changed by\"\n    reason_codes |o--o{ stock_movements : \"explains\"\n    users ||--o{ stock_movements : \"records\"\n    stock_counts ||--|{ stock_count_lines : \"contains\"\n    batches ||--o{ stock_count_lines : \"counted in\"\n    batches ||--o{ batch_markdowns : \"marked down\"\n    batches {\n        int batch_id PK\n        int product_id FK\n        int grn_line_id FK, UK\n        date expiry_date\n        decimal cost_per_base_unit\n        decimal qty_received\n        decimal qty_remaining\n        datetime received_at\n    }\n    stock_movements {\n        bigint movement_id PK\n        int batch_id FK\n        enum movement_type\n        decimal quantity \"+ in / - out\"\n        int reason_code_id FK\n        int user_id FK\n        datetime created_at\n    }\n    reason_codes {\n        int reason_code_id PK\n        varchar code UK\n        enum applies_to\n    }\n    stock_counts {\n        int stock_count_id PK\n        int counted_by FK\n        int approved_by FK\n        enum status\n    }\n    stock_count_lines {\n        int stock_count_id PK, FK\n        int batch_id PK, FK\n        decimal system_qty\n        decimal counted_qty\n    }\n    markdown_rules {\n        int rule_id PK\n        int days_left_from\n        int days_left_to\n        decimal discount_pct\n    }\n    batch_markdowns {\n        int markdown_id PK\n        int batch_id FK\n        decimal recommended_pct\n        decimal approved_pct\n        enum status\n        int approved_by FK\n    }\n"},{"key":"D","title":"Suppliers & purchasing","tables":["suppliers","supplier_products","purchase_orders","po_lines","grns","grn_lines","supplier_returns","supplier_return_lines","supplier_payments"],"srs":"3.4, 3.10","code":"erDiagram\n    suppliers ||--o{ supplier_products : \"supplies\"\n    products ||--o{ supplier_products : \"supplied by\"\n    suppliers ||--o{ purchase_orders : \"receives\"\n    purchase_orders ||--|{ po_lines : \"contains\"\n    product_units ||--o{ po_lines : \"ordered as\"\n    purchase_orders ||--o{ grns : \"delivered in\"\n    grns ||--|{ grn_lines : \"contains\"\n    po_lines ||--o{ grn_lines : \"received in\"\n    suppliers ||--o{ supplier_returns : \"gets back\"\n    supplier_returns ||--|{ supplier_return_lines : \"contains\"\n    batches ||--o{ supplier_return_lines : \"returned from\"\n    suppliers ||--o{ supplier_payments : \"paid by\"\n    suppliers {\n        int supplier_id PK\n        varchar name UK\n        varchar contact_person\n        varchar phone\n        int payment_terms_days\n        int lead_time_days\n        bool is_active\n    }\n    supplier_products {\n        int supplier_id PK, FK\n        int product_id PK, FK\n        int purchase_unit_id FK\n        decimal unit_cost\n        decimal min_order_qty\n        decimal max_order_qty\n    }\n    purchase_orders {\n        int po_id PK\n        int supplier_id FK\n        int created_by FK\n        date order_date\n        date expected_date\n        enum status\n    }\n    po_lines {\n        int po_line_id PK\n        int po_id FK\n        int product_unit_id FK\n        decimal qty_ordered\n        decimal unit_cost\n    }\n    grns {\n        int grn_id PK\n        int po_id FK\n        varchar supplier_invoice_no\n        int received_by FK\n        datetime received_at\n    }\n    grn_lines {\n        int grn_line_id PK\n        int grn_id FK\n        int po_line_id FK\n        decimal qty_received\n        decimal qty_accepted\n        date expiry_date\n        decimal unit_cost\n    }\n    supplier_returns {\n        int supplier_return_id PK\n        int supplier_id FK\n        int created_by FK\n        datetime created_at\n    }\n    supplier_return_lines {\n        int supplier_return_line_id PK\n        int supplier_return_id FK\n        int batch_id FK\n        decimal base_quantity\n        decimal credit_amount\n    }\n    supplier_payments {\n        int supplier_payment_id PK\n        int supplier_id FK\n        decimal amount\n        varchar method_code FK\n        varchar reference_no\n        int reverses_payment_id FK\n        datetime paid_at\n    }\n"},{"key":"E","title":"Point of sale","tables":["shifts","payment_methods","sales","sale_lines","sale_line_batches","sale_payments"],"srs":"3.5, 3.6","code":"erDiagram\n    users ||--o{ shifts : \"works\"\n    counters ||--o{ shifts : \"hosts\"\n    shifts ||--o{ sales : \"bills\"\n    customers |o--o{ sales : \"buys\"\n    sales ||--|{ sale_lines : \"contains\"\n    product_units ||--o{ sale_lines : \"sold as\"\n    promotions |o--o{ sale_lines : \"applied to\"\n    sale_lines ||--|{ sale_line_batches : \"taken from\"\n    batches ||--o{ sale_line_batches : \"supplies\"\n    sales ||--o{ sale_payments : \"paid by\"\n    payment_methods ||--o{ sale_payments : \"used in\"\n    shifts {\n        int shift_id PK\n        int cashier_id FK\n        int counter_id FK\n        datetime opened_at\n        decimal opening_cash\n        datetime closed_at\n        decimal counted_cash\n    }\n    payment_methods {\n        varchar method_code PK\n        varchar name\n        bool is_online\n    }\n    sales {\n        int sale_id PK\n        varchar bill_no UK\n        int shift_id FK\n        int customer_id FK\n        enum status\n        decimal grand_total\n        datetime completed_at\n        int void_approved_by FK\n    }\n    sale_lines {\n        int sale_line_id PK\n        int sale_id FK\n        int product_unit_id FK\n        decimal quantity\n        decimal base_quantity\n        decimal unit_price\n        decimal tax_rate\n        decimal discount_amount\n        int promotion_id FK\n        decimal line_total\n    }\n    sale_line_batches {\n        int sale_line_id PK, FK\n        int batch_id PK, FK\n        decimal base_quantity\n        decimal unit_cost\n    }\n    sale_payments {\n        int sale_payment_id PK\n        int sale_id FK\n        varchar method_code FK\n        decimal amount\n        decimal amount_received\n        decimal change_given\n        varchar reference_no UK\n    }\n"},{"key":"F","title":"Returns","tables":["sale_returns","sale_return_lines","refunds"],"srs":"3.7","code":"erDiagram\n    sales ||--o{ sale_returns : \"returned on\"\n    sale_returns ||--|{ sale_return_lines : \"contains\"\n    sale_line_batches ||--o{ sale_return_lines : \"returned from\"\n    sale_returns ||--|{ refunds : \"refunded by\"\n    payment_methods ||--o{ refunds : \"used in\"\n    sale_returns {\n        int sale_return_id PK\n        int sale_id FK\n        int shift_id FK\n        int processed_by FK\n        int approved_by FK\n        datetime created_at\n    }\n    sale_return_lines {\n        int sale_return_line_id PK\n        int sale_return_id FK\n        int sale_line_id FK\n        int batch_id FK\n        decimal base_quantity\n        decimal refund_amount\n        enum item_condition\n    }\n    refunds {\n        int refund_id PK\n        int sale_return_id FK\n        varchar method_code FK\n        decimal amount\n        varchar reference_no\n    }\n"},{"key":"G","title":"Customers & loyalty","tables":["customers","loyalty_tiers","loyalty_point_lots","loyalty_redemptions"],"srs":"3.9","code":"erDiagram\n    customers ||--o{ loyalty_point_lots : \"earns\"\n    sales ||--o| loyalty_point_lots : \"gives\"\n    loyalty_point_lots ||--o{ loyalty_redemptions : \"spent in\"\n    sales ||--o{ loyalty_redemptions : \"uses\"\n    customers {\n        int customer_id PK\n        varchar phone UK\n        varchar name\n        datetime created_at\n    }\n    loyalty_tiers {\n        int tier_id PK\n        varchar name UK\n        decimal min_spend_3m\n    }\n    loyalty_point_lots {\n        int lot_id PK\n        int customer_id FK\n        int sale_id FK, UK\n        int points_earned\n        int points_remaining\n        date expires_on\n    }\n    loyalty_redemptions {\n        int redemption_id PK\n        int sale_id FK\n        int lot_id FK\n        int points\n    }\n"},{"key":"H","title":"Finance, alerts, seasons","tables":["expense_categories","expenses","alerts","seasonal_events"],"srs":"3.10, 3.11, 3.12","code":"erDiagram\n    expense_categories ||--o{ expenses : \"groups\"\n    payment_methods ||--o{ expenses : \"paid by\"\n    expenses |o--o| expenses : \"reverses\"\n    products |o--o{ alerts : \"about\"\n    batches |o--o{ alerts : \"about\"\n    expense_categories {\n        int expense_category_id PK\n        varchar name UK\n    }\n    expenses {\n        int expense_id PK\n        int expense_category_id FK\n        decimal amount\n        varchar method_code FK\n        date expense_date\n        int recorded_by FK\n        int reverses_expense_id FK\n    }\n    alerts {\n        bigint alert_id PK\n        enum alert_type\n        enum severity\n        varchar message\n        int product_id FK\n        int batch_id FK\n        int supplier_id FK\n        int user_id FK\n        enum status\n        datetime created_at\n    }\n    seasonal_events {\n        int event_id PK\n        varchar name\n        date start_date\n        date end_date\n    }\n"}];
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+let current = 0, scale = 1, tx = 0, ty = 0, renderId = 0;
+
+/* ---------- Theme ---------- */
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function initMermaid() {
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'strict',
+    er: { useMaxWidth: false, layoutDirection: 'TB', entityPadding: 14, minEntityWidth: 120 },
+    themeVariables: {
+      fontFamily: 'Inter, system-ui, sans-serif',
+      fontSize: '13px',
+      primaryColor: css('--entity-head'),
+      primaryTextColor: css('--text'),
+      primaryBorderColor: css('--brand'),
+      lineColor: css('--line'),
+      tertiaryColor: css('--surface-2'),
+      background: css('--surface'),
+      mainBkg: css('--entity-head'),
+      attributeBackgroundColorOdd: css('--entity-fill'),
+      attributeBackgroundColorEven: css('--surface-2'),
+      textColor: css('--text'),
+    },
+  });
+}
+const savedTheme = store.get('er-theme');
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+$('themeBtn').onclick = () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  store.set('er-theme', next);
+  initMermaid();
+  show(current, false);
+};
+
+/* ---------- Navigation ---------- */
+function buildNav(filter = '') {
+  const f = filter.trim().toLowerCase();
+  $('nav').innerHTML = '';
+  MODULES.forEach((m, i) => {
+    const hits = f ? m.tables.filter((t) => t.includes(f)) : m.tables;
+    if (f && hits.length === 0 && !m.title.toLowerCase().includes(f)) return;
+    const b = document.createElement('button');
+    b.className = 'nav-item';
+    b.setAttribute('aria-current', i === current);
+    b.innerHTML = `<span class="nav-key">${m.key}</span><span class="nav-title"></span><span class="nav-count">${m.tables.length}</span>`;
+    b.querySelector('.nav-title').textContent = m.title;
+    b.onclick = () => show(i);
+    $('nav').appendChild(b);
+  });
+}
+$('search').addEventListener('input', (e) => {
+  buildNav(e.target.value);
+  const f = e.target.value.trim().toLowerCase();
+  const first = MODULES.findIndex((m) => f && m.tables.some((t) => t.includes(f)));
+  if (first >= 0 && first !== current) show(first);
+  else highlightChips();
+});
+
+function highlightChips() {
+  const f = $('search').value.trim().toLowerCase();
+  document.querySelectorAll('.chip').forEach((c) => {
+    const on = f && c.textContent.includes(f);
+    c.style.borderColor = on ? 'var(--brand)' : '';
+    c.style.color = on ? 'var(--brand-ink)' : '';
+  });
+}
+
+/* ---------- Render ---------- */
+async function show(i, refit = true) {
+  current = i;
+  const m = MODULES[i];
+  buildNav($('search').value);
+  $('title').textContent = `${m.key}. ${m.title}`;
+  $('srs').textContent = `${m.tables.length} tables · SRS section ${m.srs}`;
+  $('chips').innerHTML = '';
+  m.tables.forEach((t) => {
+    const c = document.createElement('span');
+    c.className = 'chip'; c.textContent = t;
+    $('chips').appendChild(c);
+  });
+  highlightChips();
+  store.set('er-module', String(i));
+
+  $('loading').style.display = 'grid';
+  const id = ++renderId;
+  try {
+    const { svg } = await mermaid.render('er' + id, m.code);
+    if (id !== renderId) return;
+    $('stage').innerHTML = svg;
+    $('stage').classList.remove('fade'); void $('stage').offsetWidth; $('stage').classList.add('fade');
+    if (refit) fit(); else apply();
+  } catch (err) {
+    $('stage').innerHTML = `<pre style="padding:24px;color:crimson">${String(err.message || err)}</pre>`;
+  }
+  $('loading').style.display = 'none';
+}
+
+/* ---------- Pan & zoom ---------- */
+function apply() {
+  $('stage').style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  $('zoomLabel').textContent = Math.round(scale * 100) + '%';
+}
+function fit() {
+  const svg = $('stage').querySelector('svg');
+  if (!svg) return;
+  const c = $('canvas').getBoundingClientRect();
+  const w = svg.getBBox ? svg.viewBox.baseVal.width || svg.getBoundingClientRect().width : 800;
+  const h = svg.viewBox.baseVal.height || svg.getBoundingClientRect().height;
+  scale = Math.min((c.width - 48) / w, (c.height - 80) / h, 1.4);
+  tx = (c.width - w * scale) / 2;
+  ty = Math.max(24, (c.height - h * scale) / 2 - 16);
+  apply();
+}
+function zoomAt(factor, cx, cy) {
+  const c = $('canvas').getBoundingClientRect();
+  cx = cx ?? c.width / 2; cy = cy ?? c.height / 2;
+  const next = Math.min(4, Math.max(0.15, scale * factor));
+  tx = cx - (cx - tx) * (next / scale);
+  ty = cy - (cy - ty) * (next / scale);
+  scale = next; apply();
+}
+$('zoomIn').onclick = () => zoomAt(1.2);
+$('zoomOut').onclick = () => zoomAt(1 / 1.2);
+$('fit').onclick = fit;
+$('canvas').addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const r = $('canvas').getBoundingClientRect();
+  zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+let drag = null;
+$('canvas').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toolbar')) return;
+  drag = { x: e.clientX - tx, y: e.clientY - ty };
+  $('canvas').classList.add('dragging');
+  $('canvas').setPointerCapture(e.pointerId);
+});
+$('canvas').addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  tx = e.clientX - drag.x; ty = e.clientY - drag.y; apply();
+});
+['pointerup', 'pointercancel'].forEach((ev) => $('canvas').addEventListener(ev, () => {
+  drag = null; $('canvas').classList.remove('dragging');
+}));
+window.addEventListener('resize', fit);
+
+/* ---------- Keyboard ---------- */
+document.addEventListener('keydown', (e) => {
+  if (e.target === $('search')) { if (e.key === 'Escape') $('search').blur(); return; }
+  if (e.key === '/') { e.preventDefault(); $('search').focus(); return; }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= MODULES.length) show(n - 1);
+  else if (e.key === '+' || e.key === '=') zoomAt(1.2);
+  else if (e.key === '-') zoomAt(1 / 1.2);
+  else if (e.key === '0') fit();
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') show((current + 1) % MODULES.length);
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') show((current - 1 + MODULES.length) % MODULES.length);
+});
+
+/* ---------- Start ---------- */
+initMermaid();
+const start = Math.min(MODULES.length - 1, Math.max(0, parseInt(store.get('er-module') || '0', 10) || 0));
+show(start);
+</script>
+</body>
+</html>
